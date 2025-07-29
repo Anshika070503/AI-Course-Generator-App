@@ -8,6 +8,7 @@ import EditCourseBasicInfo from './EditCourseBasicInfo';
 import { db } from '@/configs/db';
 import { CourseList } from '@/configs/schema';
 import { eq } from 'drizzle-orm';
+import Link from 'next/link';
 
 function CourseBasicInfo({ course, refreshData, edit = true }) {
   const [previewUrl, setPreviewUrl] = useState(course?.courseBanner || null);
@@ -23,6 +24,11 @@ function CourseBasicInfo({ course, refreshData, edit = true }) {
     const file = e.target.files[0];
     if (!file) return;
 
+    if (!course?.id) {
+      console.error("❌ Cannot upload: course.id is missing");
+      return;
+    }
+
     setUploading(true);
     try {
       const uploadedUrl = await uploadImageToCloudinary(file);
@@ -35,7 +41,12 @@ function CourseBasicInfo({ course, refreshData, edit = true }) {
           .set({ courseBanner: uploadedUrl })
           .where(eq(CourseList.id, course.id));
 
-        refreshData(); // Refresh UI
+        if (typeof refreshData === "function") {
+          await refreshData(); // Safely call refresh
+        } else {
+          console.warn("⚠️ refreshData is not provided or not a function");
+        }
+
         console.log("✅ courseBanner updated in DB");
       }
     } catch (err) {
@@ -66,6 +77,7 @@ function CourseBasicInfo({ course, refreshData, edit = true }) {
   return (
     <div className='p-7 border rounded-xl shadow-sm mt-4'>
       <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
+        {/* LEFT: Text Section */}
         <div>
           <h2 className='font-bold text-3xl flex items-center gap-2'>
             {course?.courseOutput?.["Course Name"] || "Untitled"}
@@ -85,9 +97,14 @@ function CourseBasicInfo({ course, refreshData, edit = true }) {
             {course?.courseOutput?.Category || "No category"}
           </h2>
 
-          <Button className="w-full mt-5">Start Course</Button>
+          {!edit && (
+            <Link href={'/course/' + course?.courseId + "/start"}>
+              <Button className="w-full mt-5">Start Course</Button>
+            </Link>
+          )}
         </div>
 
+        {/* RIGHT: Image Section */}
         <div>
           <label htmlFor="upload-image">
             <Image
@@ -98,13 +115,15 @@ function CourseBasicInfo({ course, refreshData, edit = true }) {
               className='w-full rounded-xl h-[200px] object-cover cursor-pointer'
             />
           </label>
-      {edit &&     <input
-            type="file"
-            id="upload-image"
-            className="hidden"
-            accept="image/*"
-            onChange={handleFileChange}
-      />}
+          {edit && (
+            <input
+              type="file"
+              id="upload-image"
+              className="hidden"
+              accept="image/*"
+              onChange={handleFileChange}
+            />
+          )}
           {uploading && <p className="text-sm text-blue-500 mt-1">Uploading...</p>}
         </div>
       </div>

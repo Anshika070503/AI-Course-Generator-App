@@ -44,7 +44,6 @@ function UserCourseList() {
     />
   ))
 )}
-
       </div>
     </div>
   )

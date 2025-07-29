@@ -8,6 +8,13 @@
       "when": 1751020254815,
       "tag": "0000_neat_nighthawk",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1753509686206,
+      "tag": "0001_premium_epoch",
+      "breakpoints": true
     }
   ]
 }

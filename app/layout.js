@@ -4,7 +4,6 @@ import { PT_Serif } from "next/font/google";
 import "./globals.css";
 
 const ptSerif = PT_Serif({ subsets: ["latin"], weight: ["400"] });
-
 export const metadata = {
   title: "AI Course Generator",
   description: "Custom learning paths powered by AI",

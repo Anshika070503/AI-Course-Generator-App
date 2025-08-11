@@ -1,33 +1,28 @@
-import Image from 'next/image';
-import React from 'react';
-import { HiMiniEllipsisVertical } from 'react-icons/hi2';
-import DropdownOption from './DropdownOption';
-import { CourseList } from '@/configs/schema';
-import { eq } from 'drizzle-orm';
-import { db } from '@/configs/db';
-import Link from 'next/link';
+"use client";
+
+import Image from "next/image";
+import React from "react";
+import { HiMiniEllipsisVertical } from "react-icons/hi2";
+import DropdownOption from "./DropdownOption";
+import Link from "next/link";
+import { deleteCourseAction } from "@/app/actions/courseActions"; // <-- Import server action
 
 function CourseCard({ course, refreshData }) {
   const handleOnDelete = async () => {
-    try {
-      console.log('Deleting ID:', course?.id);
-      const resp = await db
-        .delete(CourseList)
-        .where(eq(CourseList.id, course?.id))
-        .returning({ id: CourseList?.id });
-        if (!course?.id) {
-  console.warn("❗Course ID is undefined. Skipping delete.");
-  return;
-}
-console.log('Delete Response:', resp);
-
-
-      if (resp) {
-        refreshData();
-      }
-    } catch (error) {
-      console.error('Error deleting course:', error);
+    if (!course?.id) {
+      console.warn("❗Course ID is undefined. Skipping delete.");
+      return;
     }
+
+    const success = await deleteCourseAction(course.id);
+
+    if (success) {
+  if (typeof refreshData === "function") {
+    refreshData();
+  }
+} else {
+  console.warn("Delete failed or course not found");
+}
   };
 
   return (
